@@ -120,7 +120,7 @@ button:disabled { opacity: .35; cursor: not-allowed; }
   box-shadow: 0 4px 15px rgba(0,0,0,0.6);
   background: var(--surf2);
   border-color: var(--amber);
-  display: none; /* Only show when frozen */
+  display: none;
 }
 
 .settings {
@@ -289,15 +289,22 @@ c2Input.addEventListener('input', () => readPanel.style.setProperty('--sc2', c2I
 
 async function initWorker() {
   try {
-    worker = await Tesseract.createWorker('ces', 1, {
+    // Load both Czech and OSD (Orientation and Script Detection)
+    worker = await Tesseract.createWorker(['ces', 'osd'], 1, {
       logger: m => {
         const p = Math.round((m.progress || 0) * 100);
         if      (m.status.includes('loading tesseract core'))  { loadMsg.textContent = 'Loading Tesseract core…';        progFill.style.width = '15%'; }
         else if (m.status.includes('initializing tesseract'))  { loadMsg.textContent = 'Initializing engine…';           progFill.style.width = '30%'; }
-        else if (m.status.includes('loading language'))        { loadMsg.textContent = `Downloading Czech model… ${p}%`; progFill.style.width = `${30 + p * 0.55}%`; }
+        else if (m.status.includes('loading language'))        { loadMsg.textContent = `Downloading models… ${p}%`;      progFill.style.width = `${30 + p * 0.55}%`; }
         else if (m.status.includes('initializing api'))        { loadMsg.textContent = 'Finalizing…';                    progFill.style.width = '92%'; }
       }
     });
+
+    // Set parameters to allow automatic orientation detection
+    await worker.setParameters({
+      tessedit_pageseg_mode: Tesseract.PSM.AUTO_OSD,
+    });
+
     progFill.style.width = '100%';
     await new Promise(r => setTimeout(r, 300));
     loading.style.display = 'none';
@@ -377,6 +384,15 @@ function setFrozen(val) {
 captureBtn.addEventListener('click', async () => {
   if (ocrBusy) return;
   if (video.readyState >= 2) offCtx.drawImage(video, 0, 0, off.width, off.height);
+
+  const imgData = offCtx.getImageData(0, 0, off.width, off.height);
+  const data = imgData.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const avg = (data[i] * 0.299 + data[i+1] * 0.587 + data[i+2] * 0.114);
+    data[i] = data[i+1] = data[i+2] = avg;
+  }
+  offCtx.putImageData(imgData, 0, 0);
+
   ctx.drawImage(off, 0, 0);
   setFrozen(true);
   await runOCR();
@@ -423,6 +439,7 @@ async function runOCR() {
 function renderText(lines) {
   readPanel.innerHTML = '';
   const meaningful = lines.filter(l => (l.text || '').trim().length > 1);
+
   if (!meaningful.length) {
     const msg = document.createElement('span');
     msg.id = 'read-empty';
@@ -430,15 +447,22 @@ function renderText(lines) {
     readPanel.appendChild(msg);
     return;
   }
+
   let toggle = 0;
   for (const line of meaningful) {
     const lineEl = document.createElement('span');
     lineEl.className = 'read-line';
+
     const words = (line.words || []).filter(w => w.text.trim());
+    if (words.length === 0) continue;
+    const minConfidenceLevel = 50;
+
     words.forEach((word, wi) => {
-      const isContent = /[a-záčďéěíňóřšťúůýžA-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/.test(word.text);
-      if (isContent) {
-        const sylls = syllabify(word.text);
+      const safeText = word.confidence < minConfidenceLevel ? '*'.repeat(word.text.length) : word.text;
+      const isContent = /[a-záčďéěíňóřšťúůýžA-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/.test(safeText);
+
+      if (isContent && word.confidence >= minConfidenceLevel) {
+        const sylls = syllabify(safeText);
         for (const syll of sylls) {
           const span = document.createElement('span');
           span.className = toggle % 2 === 0 ? 'sa' : 'sb';
@@ -449,7 +473,7 @@ function renderText(lines) {
       } else {
         const span = document.createElement('span');
         span.className = 'sc';
-        span.textContent = word.text;
+        span.textContent = safeText;
         lineEl.appendChild(span);
       }
       if (wi < words.length - 1) lineEl.appendChild(document.createTextNode(' '));
