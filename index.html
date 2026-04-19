@@ -26,37 +26,33 @@ body {
   background: var(--bg); color: var(--text);
   font-family: var(--ui); font-size: 13px;
   min-height: 100dvh;
+  padding: 2px;
   display: flex; flex-direction: column; align-items: center;
 }
 
-/* Header */
 header {
   width: 100%; max-width: 900px; padding: 13px 20px;
   display: flex; align-items: center; justify-content: space-between;
   border-bottom: 1px solid var(--brd); flex-shrink: 0;
 }
-.logo { font-size: 14px; font-weight: 500; letter-spacing: .06em; color: var(--amber); }
-.logo em { font-style: normal; color: var(--muted); font-size: 11px; margin-left: 8px; }
 
 #status {
   font-size: 11px; padding: 3px 11px; border-radius: 3px;
   background: var(--surf2); border: 1px solid var(--brd);
   color: var(--muted); letter-spacing: .05em;
-  transition: color .3s, border-color .3s;
 }
 #status.ready  { color: var(--teal);  border-color: var(--teal); }
 #status.busy   { color: var(--amber); border-color: var(--amber); }
 #status.frozen { color: #90b8ff;     border-color: #90b8ff; }
 #status.error  { color: #e84040;     border-color: #e84040; }
 
-/* Main */
 main {
   width: 100%; max-width: 900px;
-  padding: 16px 20px 40px;
+  padding: 16px 2px 40px;
   flex: 1; display: flex; flex-direction: column; gap: 14px;
+  position: relative;
 }
 
-/* Loading */
 #loading {
   border: 1px solid var(--brd); border-radius: 4px;
   padding: 28px 20px; background: var(--surf); text-align: center;
@@ -65,7 +61,6 @@ main {
 #prog-track { height: 2px; background: var(--surf2); border-radius: 1px; overflow: hidden; }
 #prog-fill  { height: 100%; background: var(--amber); width: 0%; transition: width .3s; }
 
-/* Camera section */
 #cam-section { display: none; flex-direction: column; gap: 10px; }
 
 #cam-wrap {
@@ -77,7 +72,7 @@ main {
 #canvas { width: 100%; height: auto; display: block; }
 
 #frozen-badge {
-  display: none; position: absolute; top: 10px; right: 10px;
+  display: none; position: absolute; top: 10px; left: 10px;
   font-size: 10px; letter-spacing: .07em; padding: 3px 9px;
   background: rgba(0,0,0,.7); border: 1px solid #90b8ff;
   color: #90b8ff; border-radius: 3px;
@@ -93,18 +88,7 @@ main {
 #scan-line.go { display: block; animation: scandown 1.2s ease-in forwards; }
 
 #idle-msg { position: absolute; text-align: center; color: var(--muted); }
-.cam-icon {
-  width: 38px; height: 28px; border: 2px solid var(--muted);
-  border-radius: 5px; margin: 0 auto 10px; position: relative; opacity: .3;
-}
-.cam-icon::before {
-  content: ''; position: absolute;
-  top: -7px; left: 50%; transform: translateX(-50%);
-  width: 10px; height: 6px;
-  border: 2px solid var(--muted); border-bottom: none; border-radius: 3px 3px 0 0;
-}
 
-/* Toolbar */
 .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 select {
@@ -114,23 +98,31 @@ select {
   padding: 8px 10px; cursor: pointer; flex: 1; min-width: 130px;
   appearance: none;
 }
-select:focus { outline: none; border-color: var(--amber); }
 
 button {
   font-family: var(--ui); font-size: 12px; letter-spacing: .05em;
   padding: 8px 18px; border-radius: 3px;
   border: 1px solid var(--brd); background: var(--surf);
   color: var(--text); cursor: pointer; white-space: nowrap;
-  transition: border-color .2s, color .2s, background .2s;
+  transition: all .2s;
+  display: inline-flex; align-items: center; gap: 6px;
 }
 button:hover:not(:disabled) { border-color: var(--amber); color: var(--amber); }
 button.primary { border-color: var(--amber); color: var(--amber); background: rgba(232,160,32,.07); }
-button.primary:hover:not(:disabled) { background: rgba(232,160,32,.15); }
 button.ghost   { border-color: transparent; color: var(--muted); }
-button.ghost:hover:not(:disabled) { border-color: var(--brd); color: var(--text); }
 button:disabled { opacity: .35; cursor: not-allowed; }
 
-/* Settings bar */
+#retryBtn {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+  background: var(--surf2);
+  border-color: var(--amber);
+  display: none; /* Only show when frozen */
+}
+
 .settings {
   display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
   background: var(--surf); border: 1px solid var(--brd);
@@ -148,41 +140,24 @@ input[type="range"]::-webkit-slider-thumb {
   appearance: none; width: 13px; height: 13px;
   background: var(--amber); border-radius: 50%;
 }
-input[type="range"]::-moz-range-thumb {
-  width: 13px; height: 13px; background: var(--amber);
-  border-radius: 50%; border: none;
-}
 .val { font-size: 12px; color: var(--amber); min-width: 32px; }
 .sep { width: 1px; height: 20px; background: var(--brd); flex-shrink: 0; }
 
-.color-pair { display: flex; gap: 10px; align-items: center; }
-.color-item { display: flex; align-items: center; gap: 6px; }
-.color-item label { color: var(--muted); font-size: 11px; }
-input[type="color"] {
-  width: 30px; height: 22px; padding: 1px 2px;
-  border: 1px solid var(--brd); border-radius: 3px;
-  background: transparent; cursor: pointer;
-}
-
-/* Reading panel */
 #read-section { display: none; flex-direction: column; gap: 8px; }
 .read-label { font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 
 #read-panel {
   background: #f7f4ef;
   border-radius: 4px; padding: 22px 26px;
-  min-height: 80px; max-height: 52vh; overflow-y: auto;
   font-family: var(--read);
   line-height: 1.95;
+  color: #1a1a1a;
 }
 
 .read-line { display: block; margin-bottom: 0.1em; }
-.read-line:last-child { margin-bottom: 0; }
-
-/* Syllable spans — color set via CSS vars on #read-panel */
-.sa { color: var(--sc1, #c07010); font-size: var(--fs, 22px); }
-.sb { color: var(--sc2, #1a8a78); font-size: var(--fs, 22px); }
-.sc { color: #1a1a1a;             font-size: var(--fs, 22px); } /* spaces / punctuation-only words */
+.sa { color: var(--sc1, #c07010); font-size: var(--fs, 22px); font-weight: 400; }
+.sb { color: var(--sc2, #1a8a78); font-size: var(--fs, 22px); font-weight: 400; }
+.sc { color: #444;             font-size: var(--fs, 22px); }
 
 #read-empty {
   font-family: var(--ui); font-size: 12px;
@@ -197,33 +172,33 @@ input[type="color"] {
 <body>
 
 <header>
-  <div class="logo">VidText <em>Czech OCR</em></div>
+  <div style="font-size: 14px; font-weight: 500; letter-spacing: .06em; color: var(--amber);">VidText</div>
   <div id="status">Initializing…</div>
 </header>
 
 <main>
+  <button id="retryBtn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+    Retry
+  </button>
 
-  <!-- Loading progress -->
   <div id="loading">
     <div id="load-msg">Downloading Czech language model…</div>
     <div id="prog-track"><div id="prog-fill"></div></div>
   </div>
 
-  <!-- Camera section (shown after init) -->
   <div id="cam-section">
-
     <div id="cam-wrap">
       <canvas id="canvas"></canvas>
       <div id="scan-line"></div>
       <div id="frozen-badge">FROZEN</div>
-      <div id="idle-msg"><div class="cam-icon"></div><div>No camera</div></div>
+      <div id="idle-msg">No camera</div>
     </div>
 
     <div class="toolbar">
       <select id="cam-select" title="Select camera"></select>
       <button id="captureBtn" class="primary" disabled>Capture</button>
-      <button id="retryBtn"   disabled>Retry</button>
-      <button id="clearBtn"   class="ghost" disabled>Clear text</button>
+      <button id="clearBtn" class="ghost" disabled>Clear text</button>
     </div>
 
     <div class="settings">
@@ -235,25 +210,21 @@ input[type="color"] {
       <div class="sep"></div>
       <div class="set-label">Syllable colors</div>
       <div class="color-pair">
-        <div class="color-item"><label>A</label><input type="color" id="c1" value="#c07010"></div>
-        <div class="color-item"><label>B</label><input type="color" id="c2" value="#1a8a78"></div>
+        <input type="color" id="c1" value="#c07010">
+        <input type="color" id="c2" value="#1a8a78">
       </div>
     </div>
-
   </div>
 
-  <!-- Reading panel -->
   <div id="read-section">
     <div class="read-label">Recognized text</div>
     <div id="read-panel"><span id="read-empty">Capture an image to see text here.</span></div>
   </div>
-
 </main>
 
 <video id="video" style="display:none;" autoplay playsinline muted></video>
 
 <script>
-// ── Czech syllabification ─────────────────────────────────────────────────
 function syllabify(word) {
   const re = /[aáeéěiíoóuúůyý]/gi;
   const pos = [];
@@ -272,7 +243,6 @@ function syllabify(word) {
   return parts;
 }
 
-// ── DOM ───────────────────────────────────────────────────────────────────
 const video       = document.getElementById('video');
 const canvas      = document.getElementById('canvas');
 const ctx         = canvas.getContext('2d');
@@ -295,24 +265,20 @@ const c2Input     = document.getElementById('c2');
 const progFill    = document.getElementById('prog-fill');
 const loadMsg     = document.getElementById('load-msg');
 
-// Offscreen canvas — clean frame for OCR (no drawing artifacts)
 const off    = document.createElement('canvas');
 const offCtx = off.getContext('2d');
 
-// ── State ─────────────────────────────────────────────────────────────────
 let worker  = null;
 let stream  = null;
 let raf     = null;
 let frozen  = false;
 let ocrBusy = false;
 
-// ── Status ────────────────────────────────────────────────────────────────
 function setStatus(txt, cls) {
   statusEl.textContent = txt;
   statusEl.className   = cls || '';
 }
 
-// ── Live settings ─────────────────────────────────────────────────────────
 fsInput.addEventListener('input', () => {
   const v = fsInput.value;
   fsVal.textContent = `${v} px`;
@@ -321,7 +287,6 @@ fsInput.addEventListener('input', () => {
 c1Input.addEventListener('input', () => readPanel.style.setProperty('--sc1', c1Input.value));
 c2Input.addEventListener('input', () => readPanel.style.setProperty('--sc2', c2Input.value));
 
-// ── Tesseract init ────────────────────────────────────────────────────────
 async function initWorker() {
   try {
     worker = await Tesseract.createWorker('ces', 1, {
@@ -333,131 +298,85 @@ async function initWorker() {
         else if (m.status.includes('initializing api'))        { loadMsg.textContent = 'Finalizing…';                    progFill.style.width = '92%'; }
       }
     });
-
     progFill.style.width = '100%';
     await new Promise(r => setTimeout(r, 300));
-
-    loading.style.display          = 'none';
-    camSection.style.display       = 'flex';
-    camSection.style.flexDirection = 'column';
-    readSection.style.display      = 'flex';
+    loading.style.display = 'none';
+    camSection.style.display = 'flex';
+    readSection.style.display = 'flex';
     setStatus('Ready', 'ready');
-
-    await startCamera(); // get permission first so labels populate
+    await startCamera();
   } catch (e) {
     loadMsg.textContent = 'Error: ' + e.message;
     setStatus('Error', 'error');
   }
 }
 
-// ── Camera enumeration ────────────────────────────────────────────────────
 async function populateCameras(currentDeviceId) {
   try {
     const devices = await navigator.mediaDevices.enumerateDevices();
     const cams    = devices.filter(d => d.kind === 'videoinput');
-    const prev    = camSelect.value;
     camSelect.innerHTML = '';
-
     cams.forEach((cam, i) => {
-      const opt   = document.createElement('option');
-      opt.value   = cam.deviceId;
+      const opt = document.createElement('option');
+      opt.value = cam.deviceId;
       opt.textContent = cam.label || `Camera ${i + 1}`;
       camSelect.appendChild(opt);
     });
-
-    // Prefer the currently active device
     if (currentDeviceId) {
       const match = Array.from(camSelect.options).find(o => o.value === currentDeviceId);
-      if (match) { match.selected = true; return; }
+      if (match) match.selected = true;
     }
-    // Or restore previous selection
-    if (prev) {
-      const match = Array.from(camSelect.options).find(o => o.value === prev);
-      if (match) { match.selected = true; return; }
-    }
-    // Otherwise prefer a standard (non-wide) back camera by label
-    const preferred = cams.findIndex(c =>
-      /back|rear|environment/i.test(c.label) &&
-      !/wide|ultra|fisheye/i.test(c.label)
-    );
-    if (preferred >= 0) camSelect.selectedIndex = preferred;
-  } catch (e) {
-    console.warn('enumerateDevices:', e);
-  }
+  } catch (e) { console.warn(e); }
 }
 
 camSelect.addEventListener('change', () => startCamera());
 
-// ── Camera start ──────────────────────────────────────────────────────────
 async function startCamera() {
   stopStream();
   setFrozen(false);
-
-  const deviceId    = camSelect.value;
-  const constraints = {
-    video: deviceId
-      ? { deviceId: { exact: deviceId } }
-      : { facingMode: { ideal: 'environment' } }
-  };
-
+  const deviceId = camSelect.value;
+  const constraints = { video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: 'environment' } } };
   try {
     stream = await navigator.mediaDevices.getUserMedia(constraints);
-
-    // Populate / refresh camera list now that permission is granted
     const activeId = stream.getVideoTracks()[0]?.getSettings()?.deviceId;
     await populateCameras(activeId);
-
     video.srcObject = stream;
     await video.play();
-
     canvas.width  = video.videoWidth  || 1280;
     canvas.height = video.videoHeight || 720;
     off.width     = canvas.width;
     off.height    = canvas.height;
-
     idleMsg.style.display = 'none';
     captureBtn.disabled   = false;
     setStatus('Live', 'ready');
     drawLoop();
-
   } catch (e) {
     setStatus('Camera error', 'error');
     idleMsg.style.display = 'block';
-    console.error(e);
   }
 }
 
 function stopStream() {
-  if (raf)    { cancelAnimationFrame(raf); raf = null; }
-  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-  video.srcObject = null;
+  if (raf) cancelAnimationFrame(raf);
+  if (stream) stream.getTracks().forEach(t => t.stop());
 }
 
-// ── Draw loop ─────────────────────────────────────────────────────────────
 function drawLoop() {
   if (frozen) return;
   if (video.readyState >= 2) ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
   raf = requestAnimationFrame(drawLoop);
 }
 
-// ── Freeze / unfreeze ─────────────────────────────────────────────────────
 function setFrozen(val) {
   frozen = val;
   frozenBadge.classList.toggle('show', val);
   captureBtn.disabled = val;
-  retryBtn.disabled   = !val;
-  if (!val && ocrBusy === false) {
-    clearBtn.disabled = readPanel.querySelector('.read-line') === null;
-  }
+  retryBtn.style.display = val ? 'inline-flex' : 'none';
 }
 
-// ── Buttons ───────────────────────────────────────────────────────────────
 captureBtn.addEventListener('click', async () => {
   if (ocrBusy) return;
-  // Grab clean frame before freezing the draw loop
   if (video.readyState >= 2) offCtx.drawImage(video, 0, 0, off.width, off.height);
-  if (raf) { cancelAnimationFrame(raf); raf = null; }
-  // Draw the same frame to the visible canvas
   ctx.drawImage(off, 0, 0);
   setFrozen(true);
   await runOCR();
@@ -468,6 +387,7 @@ retryBtn.addEventListener('click', () => {
   clearText();
   drawLoop();
   setStatus('Live', 'ready');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
 clearBtn.addEventListener('click', clearText);
@@ -481,59 +401,42 @@ function clearText() {
   clearBtn.disabled = true;
 }
 
-// ── OCR ───────────────────────────────────────────────────────────────────
 async function runOCR() {
   if (ocrBusy || !worker) return;
   ocrBusy = true;
   setStatus('Scanning…', 'busy');
-
   scanLine.className = '';
   void scanLine.offsetWidth;
   scanLine.className = 'go';
-
   try {
-    const blob = off.toDataURL('image/jpeg', 0.9);
+    const blob = off.toDataURL('image/jpeg', 0.8);
     const { data } = await worker.recognize(blob);
     renderText(data.lines || []);
     clearBtn.disabled = false;
     setStatus('Frozen', 'frozen');
   } catch (e) {
-    console.error('OCR error:', e);
     setStatus('OCR error', 'error');
   }
-
   ocrBusy = false;
 }
 
-// ── Render text in reading panel ──────────────────────────────────────────
 function renderText(lines) {
   readPanel.innerHTML = '';
-  readPanel.style.setProperty('--fs', fsInput.value + 'px');
-  readPanel.style.setProperty('--sc1', c1Input.value);
-  readPanel.style.setProperty('--sc2', c2Input.value);
-
   const meaningful = lines.filter(l => (l.text || '').trim().length > 1);
-
   if (!meaningful.length) {
     const msg = document.createElement('span');
     msg.id = 'read-empty';
-    msg.textContent = 'No text detected — try better lighting or a steadier hold.';
+    msg.textContent = 'No text detected.';
     readPanel.appendChild(msg);
     return;
   }
-
-  let toggle = 0; // global syllable color counter across all lines
-
+  let toggle = 0;
   for (const line of meaningful) {
     const lineEl = document.createElement('span');
     lineEl.className = 'read-line';
-
     const words = (line.words || []).filter(w => w.text.trim());
-
     words.forEach((word, wi) => {
-      // Words that are purely punctuation get a neutral color
       const isContent = /[a-záčďéěíňóřšťúůýžA-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/.test(word.text);
-
       if (isContent) {
         const sylls = syllabify(word.text);
         for (const syll of sylls) {
@@ -549,15 +452,12 @@ function renderText(lines) {
         span.textContent = word.text;
         lineEl.appendChild(span);
       }
-
       if (wi < words.length - 1) lineEl.appendChild(document.createTextNode(' '));
     });
-
     readPanel.appendChild(lineEl);
   }
 }
 
-// ── Init ──────────────────────────────────────────────────────────────────
 initWorker();
 </script>
 </body>
