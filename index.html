@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VidText — Czech OCR</title>
+<title>Syllable Splitter</title>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
@@ -148,13 +148,22 @@ input[type="range"]::-webkit-slider-thumb {
 
 #read-panel {
   background: #f7f4ef;
-  border-radius: 4px; padding: 22px 26px;
+  border-radius: 4px; padding: 10px;
   font-family: var(--read);
   line-height: 1.95;
   color: #1a1a1a;
 }
 
-.read-line { display: block; margin-bottom: 0.1em; }
+.read-line {
+  display: block;
+  margin-bottom: 2px;
+  padding: 4px 10px;
+  border-radius: 3px;
+}
+.read-line:nth-child(odd) {
+  background: rgba(0, 0, 0, 0.04);
+}
+
 .sa { color: var(--sc1, #c07010); font-size: var(--fs, 22px); font-weight: 400; }
 .sb { color: var(--sc2, #1a8a78); font-size: var(--fs, 22px); font-weight: 400; }
 .sc { color: #444;             font-size: var(--fs, 22px); }
@@ -162,6 +171,7 @@ input[type="range"]::-webkit-slider-thumb {
 #read-empty {
   font-family: var(--ui); font-size: 12px;
   color: #aaa098; font-style: italic;
+  padding: 12px;
 }
 
 @media (max-width: 520px) {
@@ -172,7 +182,7 @@ input[type="range"]::-webkit-slider-thumb {
 <body>
 
 <header>
-  <div style="font-size: 14px; font-weight: 500; letter-spacing: .06em; color: var(--amber);">VidText</div>
+  <div style="font-size: 14px; font-weight: 500; letter-spacing: .06em; color: var(--amber);">Syllable Splitter</div>
   <div id="status">Initializing…</div>
 </header>
 
@@ -289,7 +299,6 @@ c2Input.addEventListener('input', () => readPanel.style.setProperty('--sc2', c2I
 
 async function initWorker() {
   try {
-    // Load both Czech and OSD (Orientation and Script Detection)
     worker = await Tesseract.createWorker(['ces', 'osd'], 1, {
       logger: m => {
         const p = Math.round((m.progress || 0) * 100);
@@ -300,7 +309,6 @@ async function initWorker() {
       }
     });
 
-    // Set parameters to allow automatic orientation detection
     await worker.setParameters({
       tessedit_pageseg_mode: Tesseract.PSM.AUTO_OSD,
     });
