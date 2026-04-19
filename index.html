@@ -112,15 +112,24 @@ button.primary { border-color: var(--amber); color: var(--amber); background: rg
 button.ghost   { border-color: transparent; color: var(--muted); }
 button:disabled { opacity: .35; cursor: not-allowed; }
 
-#retryBtn {
+#retryBtn, #readAloudBtn {
   position: fixed;
   top: 10px;
-  right: 10px;
   z-index: 1000;
   box-shadow: 0 4px 15px rgba(0,0,0,0.6);
   background: var(--surf2);
+}
+
+#retryBtn {
+  right: 10px;
   border-color: var(--amber);
   display: none;
+}
+
+#readAloudBtn {
+  left: 10px;
+  border-color: var(--teal);
+  color: var(--teal);
 }
 
 .settings {
@@ -182,11 +191,16 @@ input[type="range"]::-webkit-slider-thumb {
 <body>
 
 <header>
-  <div style="font-size: 14px; font-weight: 500; letter-spacing: .06em; color: var(--amber);">Syllable Splitter</div>
+  <div style="font-size: 14px; font-weight: 500; letter-spacing: .06em; color: var(--amber);"></div>
   <div id="status">Initializing…</div>
 </header>
 
 <main>
+  <button id="readAloudBtn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+    Read Aloud
+  </button>
+
   <button id="retryBtn">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
     Retry
@@ -274,6 +288,7 @@ const c1Input     = document.getElementById('c1');
 const c2Input     = document.getElementById('c2');
 const progFill    = document.getElementById('prog-fill');
 const loadMsg     = document.getElementById('load-msg');
+const readAloudBtn = document.getElementById('readAloudBtn');
 
 const off    = document.createElement('canvas');
 const offCtx = off.getContext('2d');
@@ -466,7 +481,7 @@ function renderText(lines) {
     const minConfidenceLevel = 50;
 
     words.forEach((word, wi) => {
-      const safeText = word.confidence < minConfidenceLevel ? '*'.repeat(word.text.length) : word.text;
+      const safeText = word.confidence < minConfidenceLevel ? '�'.repeat(word.text.length) : word.text;
       const isContent = /[a-záčďéěíňóřšťúůýžA-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/.test(safeText);
 
       if (isContent && word.confidence >= minConfidenceLevel) {
@@ -489,6 +504,27 @@ function renderText(lines) {
     readPanel.appendChild(lineEl);
   }
 }
+
+readAloudBtn.addEventListener('click', () => {
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    return;
+  }
+
+  // Strip the Unicode replacement character () specifically
+  const fullText = readPanel.innerText.replace(/\uFFFD/g, '');
+
+  if (!fullText || fullText.trim().length === 0 || fullText.includes('Capture an image')) return;
+
+  const utterance = new SpeechSynthesisUtterance(fullText);
+  utterance.lang = 'cs-CZ';
+
+  const voices = window.speechSynthesis.getVoices();
+  const czechVoice = voices.find(v => v.lang.startsWith('cs')) || voices[0];
+
+  if (czechVoice) utterance.voice = czechVoice;
+  window.speechSynthesis.speak(utterance);
+});
 
 initWorker();
 </script>
